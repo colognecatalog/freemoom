@@ -1,0 +1,5 @@
+[
+  { "key": "j", "mods": ["ctrl", "cmd"], "command": ["third-left",  "--gap", "1"] },
+  { "key": "k", "mods": ["ctrl", "cmd"], "command": ["third-mid",   "--gap", "1"] },
+  { "key": "l", "mods": ["ctrl", "cmd"], "command": ["third-right", "--gap", "1"] }
+]
