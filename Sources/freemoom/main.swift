@@ -30,6 +30,7 @@ OTHER
   info                               report the focused window and its display
   daemon                             register global hotkeys and stay running
   hotkeys                            print the hotkey config path
+  version                            print the version
 
 OPTIONS
   --gap N        gap between tiled windows, default 0
@@ -65,6 +66,7 @@ enum Commands {
 
         switch command {
         case "-h", "--help", "help": print(usage)
+        case "-v", "--version", "version": print("freemoom \(freemoomVersion)")
         case "hotkeys": print(HotkeyDaemon.configURL.path)
         case "daemon":
             Permission.ensure()
