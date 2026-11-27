@@ -2,16 +2,30 @@
 # Builds FreeMoom.app, a menu bar agent wrapping the same binary as the CLI.
 # The icon is rendered by the binary itself (freemoom _icon), so there are no
 # image assets in the repo.
+#
+# The binary is universal (arm64 + x86_64). Building each slice with --triple
+# and joining them with lipo works with the Command Line Tools alone, where
+# `swift build --arch a --arch b` needs a full Xcode install.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 APP="${1:-/Applications/FreeMoom.app}"
-BIN=.build/release/freemoom
+VERSION=$(sed -n 's/^let freemoomVersion = "\(.*\)"$/\1/p' Sources/freemoom/Version.swift)
+BIN=.build/universal/freemoom
 
-echo "building release binary"
-swift build -c release
+[ -n "$VERSION" ] || { echo "could not read the version from Version.swift" >&2; exit 1; }
 
-echo "assembling $APP"
+for arch in arm64 x86_64; do
+  echo "building $arch release binary"
+  swift build -c release --triple "$arch-apple-macosx13.0"
+done
+
+mkdir -p "$(dirname "$BIN")"
+lipo -create -output "$BIN" \
+  .build/arm64-apple-macosx/release/freemoom \
+  .build/x86_64-apple-macosx/release/freemoom
+
+echo "assembling $APP ($VERSION)"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/FreeMoom"
@@ -27,8 +41,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key>        <string>FreeMoom</string>
   <key>CFBundleIconFile</key>          <string>FreeMoom</string>
   <key>CFBundlePackageType</key>       <string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
-  <key>CFBundleVersion</key>           <string>1</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleVersion</key>           <string>$VERSION</string>
   <key>LSMinimumSystemVersion</key>    <string>13.0</string>
   <key>LSUIElement</key>               <true/>
   <key>NSHumanReadableCopyright</key>  <string>FreeMoom, MIT licensed</string>
@@ -52,4 +66,5 @@ codesign --force --deep --sign - --identifier net.smithlabs.freemoom "$APP"
 
 echo
 echo "built $APP"
+echo "CLI binary: $BIN"
 echo "launch it with: open \"$APP\""
