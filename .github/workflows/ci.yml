@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Show toolchain
+        run: swift --version
+
+      - name: Build the universal app
+        run: ./scripts/build-app.sh "$RUNNER_TEMP/FreeMoom.app"
+
+      - name: Smoke test
+        run: |
+          lipo -info .build/universal/freemoom
+          .build/universal/freemoom --version
+          "$RUNNER_TEMP/FreeMoom.app/Contents/MacOS/FreeMoom" --help > /dev/null
+          codesign --verify --verbose "$RUNNER_TEMP/FreeMoom.app"
