@@ -16,14 +16,15 @@ Apple's documented Accessibility API, with no private framework calls.
 ## Install
 
 ```sh
-gh release download -R colognecatalog/freemoom --pattern 'FreeMoom-*.zip' --dir /tmp/freemoom --clobber
-mkdir -p ~/Applications && ditto -x -k /tmp/freemoom/FreeMoom-*.zip ~/Applications
-open ~/Applications/FreeMoom.app
+curl -fsSL https://raw.githubusercontent.com/colognecatalog/freemoom/main/install.sh | bash
 ```
 
-Then grant Accessibility in System Settings > Privacy & Security >
-Accessibility. [docs/install.md](docs/install.md) covers the CLI, checksums,
-browser downloads, building from source, updating and uninstalling.
+That puts the app in `~/Applications`, the CLI in `~/.local/bin` and the
+ultrawide hotkeys in `~/.config/freemoom`, after checking the download against
+the release's checksums. Run it again to update. Then grant Accessibility in
+System Settings > Privacy & Security > Accessibility.
+[docs/install.md](docs/install.md) covers manual installs, browser downloads,
+building from source, updating and uninstalling.
 
 ## Use it
 
