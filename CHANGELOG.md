@@ -6,6 +6,12 @@ All notable changes to FreeMoom are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `install.sh`, a one-line install and update from the latest release that
+  checks the download against `SHA256SUMS`. The repo is public, so it and the
+  manual steps need no GitHub login.
+
 ## [0.1.0] - 2026-11-27
 
 First packaged release.

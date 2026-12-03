@@ -52,5 +52,5 @@ and notarization would fix both.
 
 ## CI minutes
 
-The repo is private, and GitHub bills macOS runner minutes at 10 times the Linux
-rate against the account's included minutes. One build takes a few minutes.
+The repo is public, so GitHub Actions minutes are free, macOS runners included.
+One build takes a few minutes.

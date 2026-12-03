@@ -3,19 +3,37 @@
 FreeMoom needs macOS 13 or later. The release binary is universal, so it runs
 natively on Apple silicon and Intel.
 
-## From a release
+## With the install script
 
-The repo is private, so downloads go through the GitHub CLI signed in as
-`colognecatalog`. On a fresh Mac, install it first (`brew install gh`) and run
-`gh auth login`.
+```sh
+curl -fsSL https://raw.githubusercontent.com/colognecatalog/freemoom/main/install.sh | bash
+```
+
+It downloads the latest release, checks it against `SHA256SUMS`, and installs:
+
+- `FreeMoom.app` in `~/Applications`. A copy that's already at that version
+  is left alone, so the Accessibility grant survives a rerun.
+- The `freemoom` CLI in `~/.local/bin`. It tells you if that isn't on your
+  PATH.
+- The ultrawide hotkeys in `~/.config/freemoom/hotkeys.json`, only if you
+  don't have that file yet.
+
+Then it opens the app. Grant Accessibility as in step 3 below. To update, run
+it again. Settings for other folders or a pinned version are at the top of
+[install.sh](../install.sh). It needs no login, `sudo` or Homebrew.
+
+## From a release by hand
 
 1. Download the app and unpack it into `~/Applications`:
 
    ```sh
-   gh release download -R colognecatalog/freemoom --pattern 'FreeMoom-*.zip' --dir /tmp/freemoom --clobber
-   mkdir -p ~/Applications
-   ditto -x -k /tmp/freemoom/FreeMoom-*.zip ~/Applications
+   mkdir -p /tmp/freemoom ~/Applications
+   curl -fsSL -o /tmp/freemoom/FreeMoom.zip https://github.com/colognecatalog/freemoom/releases/latest/download/FreeMoom-0.1.0.zip
+   ditto -x -k /tmp/freemoom/FreeMoom.zip ~/Applications
    ```
+
+   Change `0.1.0` to the version on the
+   [latest release](https://github.com/colognecatalog/freemoom/releases/latest).
 
 2. Launch it:
 
@@ -37,16 +55,16 @@ The repo is private, so downloads go through the GitHub CLI signed in as
 
    ```sh
    mkdir -p ~/.config/freemoom
-   gh api -H 'Accept: application/vnd.github.raw' \
-     repos/colognecatalog/freemoom/contents/examples/hotkeys-ultrawide.json \
-     > ~/.config/freemoom/hotkeys.json
+   curl -fsSL -o ~/.config/freemoom/hotkeys.json \
+     https://raw.githubusercontent.com/colognecatalog/freemoom/main/examples/hotkeys-ultrawide.json
    ```
 
 ### Verify the download
 
 ```sh
 cd /tmp/freemoom
-gh release download -R colognecatalog/freemoom --pattern SHA256SUMS --clobber
+curl -fsSLO https://github.com/colognecatalog/freemoom/releases/latest/download/SHA256SUMS
+mv FreeMoom.zip FreeMoom-0.1.0.zip
 shasum -a 256 -c SHA256SUMS --ignore-missing
 ```
 
@@ -65,9 +83,9 @@ Files fetched with `gh` or `curl` do not get the quarantine flag.
 ## The CLI on its own
 
 ```sh
-gh release download -R colognecatalog/freemoom --pattern 'freemoom-*-macos-universal.tar.gz' --dir /tmp/freemoom --clobber
-mkdir -p ~/.local/bin
-tar -xzf /tmp/freemoom/freemoom-*-macos-universal.tar.gz -C ~/.local/bin
+mkdir -p /tmp/freemoom ~/.local/bin
+curl -fsSL -o /tmp/freemoom/freemoom.tar.gz https://github.com/colognecatalog/freemoom/releases/latest/download/freemoom-0.1.0-macos-universal.tar.gz
+tar -xzf /tmp/freemoom/freemoom.tar.gz -C ~/.local/bin
 freemoom --version
 ```
 
@@ -80,7 +98,7 @@ Needs the Command Line Tools (`xcode-select --install`). A full Xcode install is
 not required.
 
 ```sh
-gh repo clone colognecatalog/freemoom
+git clone https://github.com/colognecatalog/freemoom.git
 cd freemoom
 ./scripts/build-app.sh ~/Applications/FreeMoom.app
 cp .build/universal/freemoom ~/.local/bin/
@@ -88,7 +106,7 @@ cp .build/universal/freemoom ~/.local/bin/
 
 ## Updating
 
-Quit FreeMoom and repeat the download steps. The app is signed ad hoc because
+Run the install script again, or quit FreeMoom and repeat the download steps. The app is signed ad hoc because
 there is no Developer ID, and macOS ties the Accessibility grant to the
 signature, so every new build loses it. The old toggle stays on in System
 Settings but no longer applies: remove FreeMoom from the list with the minus
